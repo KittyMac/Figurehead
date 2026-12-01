@@ -1,9 +1,30 @@
 #define PAMPHLET_PREPROCESSOR
 
+function adoptSessionId(xhr) {
+    let serverSessionId = xhr.getResponseHeader("Session-Id");
+    if (!serverSessionId) {
+        return true;
+    }
+    let storedSessionId = sessionStorage.getItem("Session-Id");
+    if (storedSessionId == undefined) {
+        sessionStorage.setItem("Session-Id", serverSessionId);
+        return true;
+    }
+    if (serverSessionId !== storedSessionId) {
+        sessionStorage.setItem("Session-Id", serverSessionId);
+        location.reload();
+        return false;
+    }
+    return true;
+}
+
 function sendIfModified(command, ifModifiedString, blocking, callback) {
     var xhttp = new XMLHttpRequest();
     xhttp.onreadystatechange = function() {
         if (this.readyState == 4) {
+            if (!adoptSessionId(this)) {
+                return;
+            }
 			if (this.status == 503) {
 				window.location.href = "./"
 			} else {
